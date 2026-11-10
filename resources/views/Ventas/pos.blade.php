@@ -681,6 +681,42 @@
     color: #4a5568 !important;
 }
 
+
+/* ── Mesa Selector Modal ── */
+.pos-mapa-wrap {
+    position: relative;
+    width: 100%;
+    padding-bottom: 84%;
+    background: #0d1117;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.07);
+    background-image:
+        linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+}
+.pos-mesa-card {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 4px; border-radius: 14px;
+    border: 2px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.05);
+    cursor: pointer; transition: all .2s; user-select: none;
+    backdrop-filter: blur(4px); padding: 6px 8px;
+}
+.pos-mesa-card.libre { border-color: rgba(74,222,128,.35); background: rgba(74,222,128,.06); }
+.pos-mesa-card.libre:hover { border-color: rgba(74,222,128,.7); background: rgba(74,222,128,.14); box-shadow: 0 0 20px rgba(74,222,128,.2); transform: translate(-50%,-50%) scale(1.07); }
+.pos-mesa-card.ocupada { border-color: rgba(253,126,20,.55); background: rgba(253,126,20,.08); opacity: .6; cursor: not-allowed; }
+.pos-mesa-card.portrait  { width: 7.2%; height: 0; padding-bottom: 15.5%; }
+.pos-mesa-card.landscape { width: 14%;  height: 0; padding-bottom: 7.5%; }
+.pos-mesa-card.wide      { width: 17%;  height: 0; padding-bottom: 8%; }
+.pos-mesa-card.tall      { width: 7.8%; height: 0; padding-bottom: 17%; }
+.pos-mesa-inner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 4px; }
+.pos-mesa-num  { font-size: clamp(10px,1.1vw,15px); font-weight:900; color:#e2e8f0; letter-spacing:.02em; line-height:1; }
+.pos-mesa-dot  { width: clamp(5px,.5vw,7px); height: clamp(5px,.5vw,7px); border-radius:50%; margin-bottom:2px; }
+.pos-mesa-sub  { font-size: clamp(7px,.75vw,9px); font-weight:700; color:rgba(253,126,20,.85); line-height:1.1; text-align:center; }
 </style>
 
 @if(!$cajaAbierta)
@@ -1027,7 +1063,13 @@
 
                     {{-- Inputs mesa / nombre --}}
                     <div class="mb-3 h-10 flex gap-2" x-show="servicio === 1 || servicio === 2" x-cloak>
-                        <input type="number" x-show="servicio === 1" x-model="mesa" placeholder="Mesa #" class="w-1/3 h-full bg-white border border-gray-300 rounded-xl py-2 px-3 text-[14px] font-bold focus:outline-none focus:border-[#fd7e14] shadow-sm">
+                        <button x-show="servicio === 1" type="button"
+                                @click="abrirSelectorMesa()"
+                                class="w-1/3 h-full bg-white border-2 rounded-xl px-3 text-[13px] font-black transition-all shadow-sm flex items-center justify-center gap-1.5 shrink-0"
+                                :class="mesa ? 'border-[#fd7e14] text-[#fd7e14]' : 'border-gray-300 text-gray-400 hover:border-[#fd7e14] hover:text-[#fd7e14]'">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/></svg>
+                            <span x-text="mesa ? 'Mesa ' + mesa : 'Mesa'"></span>
+                        </button>
                         <input type="text" x-model="nombreClienteMesa" :class="servicio === 1 ? 'w-2/3' : 'w-full'" placeholder="Nombre del cliente *" class="h-full bg-white border border-gray-300 rounded-xl py-2 px-3 text-[14px] font-bold focus:outline-none focus:border-[#fd7e14] shadow-sm">
                     </div>
 
@@ -1069,14 +1111,14 @@
 
                         {{-- Botón Enviar Orden --}}
                         <button @click="procesarOrden()"
-                                :disabled="cart.length === 0"
-                                :class="cart.length === 0
+                                :disabled="cart.length === 0 || isProcessing"
+                                :class="(cart.length === 0 || isProcessing)
                                     ? 'bg-[#fd7e14]/40 text-white cursor-not-allowed'
                                     : (servicio === 4
                                         ? 'bg-[#17a2b8] hover:bg-[#138496] text-white shadow-md shadow-cyan-500/20'
                                         : 'bg-[#fd7e14] hover:bg-[#e36b0c] text-white shadow-md shadow-orange-500/20')"
                                 class="flex-1 h-full font-black text-[15px] rounded-xl transition-all active:scale-[0.98]">
-                            <span x-text="id_venta_edit ? 'Guardar Cambios' : (servicio === 4 ? 'Programar Especial' : 'Enviar Orden')"></span>
+                            <span x-text="isProcessing ? 'Enviando...' : (id_venta_edit ? 'Guardar Cambios' : (servicio === 4 ? 'Programar Especial' : 'Enviar Orden'))"></span>
                         </button>
                     </div>
             </div>
@@ -2161,7 +2203,74 @@
 
     </div>
 
-    {{-- Modal: Autorización de Admin para Cortesías --}}
+    {{-- Modal Selector de Mesa (Mapa Visual) --}}
+    <div x-show="modalSelectorMesa" x-cloak
+         class="fixed inset-0 bg-black/70 z-[160] flex items-center justify-center p-4 backdrop-blur-sm"
+         @click.self="modalSelectorMesa = false">
+        <div class="bg-[#0d1117] rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden border border-white/[.07]">
+            {{-- Header --}}
+            <div class="flex items-center justify-between px-5 py-4 border-b border-white/[.06]">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#fd7e14] to-[#ffc107] flex items-center justify-center text-lg shrink-0">🍕</div>
+                    <div>
+                        <h2 class="text-base font-black text-gray-100 leading-none">Seleccionar Mesa</h2>
+                        <p class="text-[10px] text-gray-500 font-bold mt-0.5 uppercase tracking-widest">Toca una mesa libre</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-3 text-[10px] font-bold text-gray-500 uppercase tracking-wide">
+                        <span class="flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rounded-full bg-green-400 opacity-70"></span>Libre</span>
+                        <span class="flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rounded-full bg-orange-400"></span>Ocupada</span>
+                    </div>
+                    <button @click="modalSelectorMesa = false" class="w-8 h-8 rounded-xl bg-white/[.07] hover:bg-white/[.12] flex items-center justify-center transition-colors">
+                        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+            </div>
+            {{-- Mapa --}}
+            <div class="p-4">
+                <div class="pos-mapa-wrap" x-ref="mapaSelector">
+                    @php
+                        $mapaLayout = [
+                             1 => [20.8, 10.2, 'portrait',  0],
+                             2 => [41.2, 10.2, 'portrait',  0],
+                             3 => [62.6, 10.0, 'portrait',  0],
+                             4 => [76.8, 32.6, 'portrait', -15],
+                             5 => [80.2, 52.3, 'landscape', 0],
+                             6 => [30.7, 29.8, 'portrait',  0],
+                             7 => [51.9, 29.8, 'portrait',  0],
+                             8 => [51.9, 52.9, 'portrait',  0],
+                             9 => [51.9, 73.3, 'portrait',  0],
+                            10 => [51.7, 92.4, 'wide',      0],
+                            11 => [ 5.7, 36.6, 'tall',      0],
+                        ];
+                    @endphp
+                    @foreach($mapaLayout as $num => [$left, $top, $size, $rot])
+                        @php
+                            $style = "left:{$left}%;top:{$top}%;" . ($rot ? "transform:translate(-50%,-50%) rotate({$rot}deg);" : '');
+                        @endphp
+                        <div class="pos-mesa-card {{ $size }}"
+                             style="{{ $style }}"
+                             :class="estadoMesas[{{ $num }}] ? 'ocupada' : 'libre'"
+                             @click="seleccionarMesa({{ $num }})">
+                            <div class="pos-mesa-inner">
+                                <div class="pos-mesa-dot" :class="estadoMesas[{{ $num }}] ? 'bg-orange-400' : 'bg-green-400 opacity-70'"></div>
+                                <span class="pos-mesa-num">{{ $num }}</span>
+                                <template x-if="estadoMesas[{{ $num }}]">
+                                    <span class="pos-mesa-sub" x-text="estadoMesas[{{ $num }}].nombreClie || 'Ocupada'"></span>
+                                </template>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+                <p class="text-center text-[11px] text-gray-600 font-bold mt-3">
+                    <span x-text="Object.keys(estadoMesas).length"></span> ocupadas ·
+                    <span x-text="11 - Object.keys(estadoMesas).length"></span> libres
+                </p>
+            </div>
+        </div>
+    </div>
+
     <div x-show="modalCortesia" x-cloak class="fixed inset-0 bg-black/60 z-[150] flex items-center justify-center p-4 backdrop-blur-sm"
          @keydown.enter.window="if(modalCortesia) confirmarCortesia()">
         <div class="bg-white rounded-2xl shadow-2xl w-[380px]" @click.away="modalCortesia = false; _pendingCortesia = null;">
@@ -2320,6 +2429,9 @@
                 adminPasswordInput: '',
                 adminPassError: '',
                 modalCortesia: false,
+                modalSelectorMesa: false,
+                estadoMesas: {},
+                cargandoMesas: false,
                 _pendingCortesia: null,
                 cortesiaPassInput: '',
                 cortesiaPassError: '',
@@ -3457,6 +3569,22 @@
                     this.procesarOrdenFinal(this._pendingEsAbierta);
                 },
 
+                async abrirSelectorMesa() {
+                    this.cargandoMesas = true;
+                    this.modalSelectorMesa = true;
+                    try {
+                        const r = await fetch('/mesas/estado');
+                        this.estadoMesas = await r.json();
+                    } catch(e) { this.estadoMesas = {}; }
+                    this.cargandoMesas = false;
+                },
+
+                seleccionarMesa(num) {
+                    if (this.estadoMesas[num]) return; // ocupada, no seleccionar
+                    this.mesa = num;
+                    this.modalSelectorMesa = false;
+                },
+
                 pedirCortesia(valor) {
                     this._pendingCortesia = valor;
                     // Si ya es admin, no hace falta pedir contraseña — el backend lo autoriza automáticamente
@@ -3666,6 +3794,9 @@ procesarOrdenFinal(esAbierta = false) {
                 this.cortesia = 0;
                 this.modalCortesia = true;
                 this.modalPago = false;
+            } else if (res.mesa_ocupada) {
+                this.mesa = '';
+                this.abrirSelectorMesa();
             } else {
                 alert("Error al guardar: " + res.message);
             }

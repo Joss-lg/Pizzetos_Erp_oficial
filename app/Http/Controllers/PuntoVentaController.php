@@ -267,6 +267,45 @@ class PuntoVentaController extends Controller
                 DB::table('Pago')->where('id_venta', $id_venta)->delete();
                 DB::table('PDomicilio')->where('id_venta', $id_venta)->delete();
             } else {
+                // Evitar duplicar mesas: verificar que no haya una venta abierta en esa mesa
+                if ($request->tipo_servicio == 1 && $request->mesa) {
+                    $mesaOcupada = DB::table('Venta')
+                        ->where('status', 0)
+                        ->where('tipo_servicio', 1)
+                        ->where('mesa', $request->mesa)
+                        ->where('id_suc', $id_sucursal)
+                        ->exists();
+
+                    if ($mesaOcupada) {
+                        DB::rollBack();
+                        return response()->json([
+                            'success' => false,
+                            'mesa_ocupada' => true,
+                            'message' => "La mesa {$request->mesa} ya tiene una orden abierta. Búscala en el módulo de Mesas.",
+                        ]);
+                    }
+                }
+
+                // Evitar doble envío por doble click / internet lenta (ventana de 8 segundos)
+                if (in_array($request->tipo_servicio, [2, 3])) {
+                    $hace8seg = Carbon::now()->subSeconds(8);
+                    $duplicado = DB::table('Venta')
+                        ->where('id_caja', $cajaAbierta->id_caja)
+                        ->where('tipo_servicio', $request->tipo_servicio)
+                        ->where('total', $request->total)
+                        ->where('nombreClie', $request->nombre_cliente)
+                        ->where('fecha_hora', '>=', $hace8seg)
+                        ->exists();
+
+                    if ($duplicado) {
+                        DB::rollBack();
+                        return response()->json([
+                            'success' => false,
+                            'message' => 'Esta orden ya fue registrada. Si es una orden nueva espera unos segundos e intenta de nuevo.',
+                        ]);
+                    }
+                }
+
                 $id_venta = DB::table('Venta')->insertGetId([
                     'id_suc' => $id_sucursal, 'id_caja' => $cajaAbierta->id_caja, 'total' => $request->total, 'tipo_servicio' => $request->tipo_servicio,
                     'mesa' => $request->mesa, 'nombreClie' => $nombreClienteMesa, 'comentarios' => $comentariosFinales,

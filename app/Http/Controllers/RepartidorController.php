@@ -50,7 +50,7 @@ class RepartidorController extends Controller
             'id_repartidor'  => 'required|integer',
         ]);
 
-        $pedido = DB::table('PDomicilio')->find($request->id_pdomicilio, 'id_pdomicilio');
+        $pedido = DB::table('PDomicilio')->where('id_pdomicilio', $request->id_pdomicilio)->first();
         if (!$pedido) return response()->json(['error' => 'Pedido no encontrado'], 404);
 
         DB::table('PDomicilio')->where('id_pdomicilio', $request->id_pdomicilio)->update([

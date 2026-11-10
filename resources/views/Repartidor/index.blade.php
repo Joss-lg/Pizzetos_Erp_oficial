@@ -156,14 +156,15 @@
                         {{-- Sin asignar: selector + asignar --}}
                         <template x-if="p.status_reparto == 0">
                             <div class="flex gap-2">
-                                <select x-model="p._repSelected"
+                                <select :value="selections[p.id_pdomicilio] || ''"
+                                        @change="selections[p.id_pdomicilio] = $event.target.value"
                                         class="rep-select flex-1 text-xs font-bold border rounded-xl px-3 py-2.5 transition-colors">
                                     <option value="">— Repartidor —</option>
                                     <template x-for="r in repartidores" :key="r.id_emp">
                                         <option :value="r.id_emp" x-text="r.nombre"></option>
                                     </template>
                                 </select>
-                                <button @click="asignar(p)" :disabled="!p._repSelected"
+                                <button @click="asignar(p)" :disabled="!selections[p.id_pdomicilio]"
                                         class="px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wide transition-all disabled:opacity-30 text-white shrink-0"
                                         style="background: linear-gradient(135deg,#fd7e14,#fbbf24);">
                                     Asignar
@@ -174,14 +175,15 @@
                         {{-- Tomado: reasignar + en camino --}}
                         <template x-if="p.status_reparto == 1">
                             <div class="flex gap-2">
-                                <select x-model="p._repSelected"
+                                <select :value="selections[p.id_pdomicilio] || ''"
+                                        @change="selections[p.id_pdomicilio] = $event.target.value"
                                         class="rep-select flex-1 text-xs font-bold border rounded-xl px-3 py-2.5 transition-colors">
                                     <option value="">Reasignar...</option>
                                     <template x-for="r in repartidores" :key="r.id_emp">
                                         <option :value="r.id_emp" x-text="r.nombre"></option>
                                     </template>
                                 </select>
-                                <button @click="reasignar(p)" :disabled="!p._repSelected"
+                                <button @click="reasignar(p)" :disabled="!selections[p.id_pdomicilio]"
                                         class="w-10 h-10 rounded-xl flex items-center justify-center font-black text-sm text-white shrink-0 transition-all disabled:opacity-30"
                                         style="background:#f59e0b;" title="Reasignar">↺</button>
                                 <button @click="salir(p)"
@@ -195,14 +197,15 @@
                         {{-- En camino: reasignar + entregado --}}
                         <template x-if="p.status_reparto == 2">
                             <div class="flex gap-2">
-                                <select x-model="p._repSelected"
+                                <select :value="selections[p.id_pdomicilio] || ''"
+                                        @change="selections[p.id_pdomicilio] = $event.target.value"
                                         class="rep-select flex-1 text-xs font-bold border rounded-xl px-3 py-2.5 transition-colors">
                                     <option value="">Reasignar...</option>
                                     <template x-for="r in repartidores" :key="r.id_emp">
                                         <option :value="r.id_emp" x-text="r.nombre"></option>
                                     </template>
                                 </select>
-                                <button @click="reasignar(p)" :disabled="!p._repSelected"
+                                <button @click="reasignar(p)" :disabled="!selections[p.id_pdomicilio]"
                                         class="w-10 h-10 rounded-xl flex items-center justify-center font-black text-sm text-white shrink-0 transition-all disabled:opacity-30"
                                         style="background:#f59e0b;" title="Reasignar">↺</button>
                                 <button @click="entregar(p)"
@@ -285,6 +288,7 @@ function repAdmin() {
     return {
         pedidos:      @json($pedidos),
         repartidores: @json($repartidores),
+        selections: {},
         cargando: false,
         nuevos: 0,
         _ids: new Set(),
@@ -299,7 +303,6 @@ function repAdmin() {
         historialAbierto: false,
 
         init() {
-            this.pedidos = this.pedidos.map(p => ({ ...p, _repSelected: '', _nuevo: false }));
             this._ids = new Set(this.pedidos.map(p => p.id_pdomicilio));
             setInterval(() => this.refrescar(), 5000);
         },
@@ -314,8 +317,7 @@ function repAdmin() {
                 const actualizados = data.pedidos.map(p => {
                     const esNuevo = !prevIds.has(p.id_pdomicilio);
                     if (esNuevo) countNuevos++;
-                    const prev = this.pedidos.find(x => x.id_pdomicilio === p.id_pdomicilio);
-                    return { ...p, _repSelected: prev?._repSelected || '', _nuevo: esNuevo };
+                    return { ...p, _nuevo: esNuevo };
                 });
                 this.pedidos = actualizados;
                 this._ids = new Set(actualizados.map(p => p.id_pdomicilio));
@@ -338,22 +340,36 @@ function repAdmin() {
         },
 
         async asignar(p) {
-            if (!p._repSelected) return;
-            const d = await this.post('/repartidor/asignar', { id_pdomicilio: p.id_pdomicilio, id_repartidor: p._repSelected });
-            if (d.success) await this.refrescar();
+            const repId = this.selections[p.id_pdomicilio];
+            if (!repId) return;
+            try {
+                const d = await this.post('/repartidor/asignar', { id_pdomicilio: p.id_pdomicilio, id_repartidor: repId });
+                if (d.success) { delete this.selections[p.id_pdomicilio]; await this.refrescar(); }
+                else alert(d.error || 'Error al asignar');
+            } catch(e) { alert('Error de conexión'); }
         },
         async salir(p) {
-            const d = await this.post('/repartidor/salir', { id_pdomicilio: p.id_pdomicilio });
-            if (d.success) await this.refrescar();
+            try {
+                const d = await this.post('/repartidor/salir', { id_pdomicilio: p.id_pdomicilio });
+                if (d.success) await this.refrescar();
+                else alert(d.error || 'Error');
+            } catch(e) { alert('Error de conexión'); }
         },
         async reasignar(p) {
-            if (!p._repSelected) return;
-            const d = await this.post('/repartidor/reasignar', { id_pdomicilio: p.id_pdomicilio, id_repartidor: p._repSelected });
-            if (d.success) await this.refrescar();
+            const repId = this.selections[p.id_pdomicilio];
+            if (!repId) return;
+            try {
+                const d = await this.post('/repartidor/reasignar', { id_pdomicilio: p.id_pdomicilio, id_repartidor: repId });
+                if (d.success) { delete this.selections[p.id_pdomicilio]; await this.refrescar(); }
+                else alert(d.error || 'Error al reasignar');
+            } catch(e) { alert('Error de conexión'); }
         },
         async entregar(p) {
-            const d = await this.post('/repartidor/entregar', { id_pdomicilio: p.id_pdomicilio });
-            if (d.success) await this.refrescar();
+            try {
+                const d = await this.post('/repartidor/entregar', { id_pdomicilio: p.id_pdomicilio });
+                if (d.success) await this.refrescar();
+                else alert(d.error || 'Error');
+            } catch(e) { alert('Error de conexión'); }
         },
 
         formatHora(dt) {
