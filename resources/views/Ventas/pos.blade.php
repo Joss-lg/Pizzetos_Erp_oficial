@@ -3004,9 +3004,15 @@
                     if(p.cat === 10) return this.abrirBarraGeneral();
 
                     const tieneRefresco = [5, 6, 7].includes(p.cat);
-                    let idx = this.cart.findIndex(i => i.db_id === p.id && i.col === p.col && !i.es_pizza && !i.is_old);
-                    if(idx > -1) { this.cart[idx].qty++; } 
-                    else { this.cart.push({ db_id: p.id, col: p.col, tipo: 'directo', nombre_base: p.nombre, variante: '', precioBase: parseFloat(p.precio), qty: 1, es_pizza: false, is_magno: false, uid: this.generateUID(), visual_tone: 'snack', ...(tieneRefresco ? { refresco_600: false } : {}) }); }
+
+                    if (tieneRefresco) {
+                        // Cada unidad va en su propia fila para que el checkbox de 600ml sea independiente
+                        this.cart.push({ db_id: p.id, col: p.col, tipo: 'directo', nombre_base: p.nombre, variante: '', precioBase: parseFloat(p.precio), qty: 1, es_pizza: false, is_magno: false, uid: this.generateUID(), visual_tone: 'snack', refresco_600: false });
+                    } else {
+                        let idx = this.cart.findIndex(i => i.db_id === p.id && i.col === p.col && !i.es_pizza && !i.is_old);
+                        if(idx > -1) { this.cart[idx].qty++; }
+                        else { this.cart.push({ db_id: p.id, col: p.col, tipo: 'directo', nombre_base: p.nombre, variante: '', precioBase: parseFloat(p.precio), qty: 1, es_pizza: false, is_magno: false, uid: this.generateUID(), visual_tone: 'snack' }); }
+                    }
                     this.actualizarCarrito();
                     this.animateToCart(event, p.nombre);
                 },
@@ -3265,12 +3271,13 @@
                     if(item.is_old && mod > 0) {
                         let clone = JSON.parse(JSON.stringify(item));
                         clone.qty = 1;
-                        clone.is_old = false; // Lo marcamos como NUEVO
+                        clone.is_old = false;
                         clone.uid = this.generateUID();
-                        
-                        // Si ya habíamos agregado uno nuevo igual, le sumamos a ese
+                        if ('refresco_600' in clone) clone.refresco_600 = false; // sin herencia de 600ml
+
+                        // Productos con refresco siempre van en fila propia; los demás se agrupan
                         let idxNuevo = this.cart.findIndex(c => c.db_id === clone.db_id && c.col === clone.col && c.variante === clone.variante && !c.is_old);
-                        if (idxNuevo > -1 && clone.tipo === 'directo') {
+                        if (idxNuevo > -1 && clone.tipo === 'directo' && !('refresco_600' in clone)) {
                             this.cart[idxNuevo].qty += 1;
                         } else {
                             this.cart.push(clone);
@@ -3279,7 +3286,18 @@
                         return;
                     }
 
-                    // Comportamiento normal (restar, o sumar si es nuevo)
+                    // Sumar (+) en carrito: si el item tiene refresco, crea fila nueva limpia
+                    if (mod > 0 && 'refresco_600' in item) {
+                        let clone = JSON.parse(JSON.stringify(item));
+                        clone.qty = 1;
+                        clone.refresco_600 = false;
+                        clone.uid = this.generateUID();
+                        this.cart.push(clone);
+                        this.actualizarCarrito();
+                        return;
+                    }
+
+                    // Comportamiento normal (restar, o sumar para productos sin refresco)
                     let idx = this.cart.findIndex(c => c.uid === item.uid);
                     if(idx > -1) {
                         this.cart[idx].qty += mod;

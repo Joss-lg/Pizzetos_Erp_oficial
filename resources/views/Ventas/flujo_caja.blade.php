@@ -367,14 +367,63 @@
             <div x-data="{ modal: false, contado: '', esperado: {{ $stats['efectivo_real_en_sobre'] }} }">
                 <div class="pizzetos-card" style="border-top: 10px solid var(--pizzetos-amber) !important;">
                     <h3 class="text-3xl pizzetos-title text-center mb-8 italic">Arqueo Final</h3>
+
+                    @php $hayMesasAbiertas = isset($mesasAbiertas) && $mesasAbiertas->isNotEmpty(); @endphp
+
+                    @if($hayMesasAbiertas)
+                        {{-- Banner principal de bloqueo --}}
+                        <div style="background: linear-gradient(135deg, #fff1f1 0%, #fff7ed 100%); border: 2px solid #fca5a5; border-radius: 20px; overflow: hidden; margin-bottom: 1.75rem; box-shadow: 0 4px 20px -4px rgba(239,68,68,.2);">
+                            {{-- Header rojo --}}
+                            <div style="background: linear-gradient(90deg, #dc2626 0%, #ea580c 100%); padding: .9rem 1.4rem; display: flex; align-items: center; gap: .75rem;">
+                                <div style="width:32px; height:32px; background:rgba(255,255,255,.2); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0;">🔒</div>
+                                <div>
+                                    <p style="font-size:8px; font-weight:900; text-transform:uppercase; letter-spacing:1.5px; color:rgba(255,255,255,.75); margin:0 0 1px;">Cierre bloqueado</p>
+                                    <p style="font-size:14px; font-weight:900; text-transform:uppercase; letter-spacing:-.5px; color:#fff; margin:0; font-style:italic;">Mesas sin cobrar</p>
+                                </div>
+                                <span style="margin-left:auto; background:rgba(255,255,255,.25); color:#fff; font-size:11px; font-weight:900; padding:.3rem .75rem; border-radius:50px; letter-spacing:.5px;">
+                                    {{ $mesasAbiertas->count() }} {{ $mesasAbiertas->count() === 1 ? 'mesa' : 'mesas' }}
+                                </span>
+                            </div>
+                            {{-- Lista de mesas --}}
+                            <div style="padding: 1.1rem 1.4rem;">
+                                <p style="font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:1px; color:#9a3412; margin:0 0 .75rem;">Cobra o cancela estas mesas en el POS:</p>
+                                <div style="display:flex; flex-direction:column; gap:.5rem;">
+                                    @foreach($mesasAbiertas as $m)
+                                        <div style="display:flex; align-items:center; justify-content:space-between; background:#fff; border:1.5px solid #fed7aa; border-radius:12px; padding:.6rem 1rem;">
+                                            <div style="display:flex; align-items:center; gap:.6rem;">
+                                                <span style="width:28px; height:28px; background:#fed7aa; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:13px;">🍽</span>
+                                                <span style="font-size:13px; font-weight:900; color:#7c2d12; letter-spacing:-.3px;">Mesa {{ $m->mesa }}</span>
+                                                @if($m->nombreClie)
+                                                    <span style="font-size:10px; font-weight:700; color:#ea580c; background:#fff7ed; padding:.15rem .5rem; border-radius:6px;">{{ $m->nombreClie }}</span>
+                                                @endif
+                                            </div>
+                                            <span style="font-size:15px; font-weight:900; color:#dc2626; font-style:italic; letter-spacing:-.5px;">${{ number_format($m->total, 2) }}</span>
+                                        </div>
+                                    @endforeach
+                                </div>
+                                <div style="margin-top:.9rem; padding:.7rem 1rem; background:#fef2f2; border-radius:10px; display:flex; align-items:center; gap:.5rem;">
+                                    <span style="font-size:14px;">👆</span>
+                                    <p style="font-size:11px; font-weight:700; color:#b91c1c; margin:0;">Ve al <strong>POS</strong>, abre cada mesa y regístrala como cobrada.</p>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+
+                    @if($errors->has('mesas_abiertas'))
+                        <div style="background:#fef2f2; border:2px solid #fca5a5; border-radius:14px; padding:1rem 1.25rem; margin-bottom:1.5rem; display:flex; gap:.6rem; align-items:flex-start;">
+                            <span style="font-size:16px; flex-shrink:0; margin-top:1px;">🚫</span>
+                            <p style="font-size:12px; font-weight:700; color:#7f1d1d; margin:0; line-height:1.5;">{{ $errors->first('mesas_abiertas') }}</p>
+                        </div>
+                    @endif
+
                     <form id="formCerrar" action="{{ route('flujo.caja.cerrar', $cajaAbierta->id_caja) }}" method="POST" class="space-y-6">
                         @csrf
-                        <div class="text-center">
+                        <div class="text-center" @if($hayMesasAbiertas) style="opacity:.45; pointer-events:none;" @endif>
                             <label class="pizzetos-label block mb-3 italic font-black">Efectivo Físico Real</label>
-                            <input type="number" step="0.01" name="monto_final" x-model="contado" required class="w-full bg-white border-2 border-slate-100 rounded-[30px] py-6 text-center font-black italic text-5xl outline-none tracking-tighter">
+                            <input type="number" step="0.01" name="monto_final" x-model="contado" @if($hayMesasAbiertas) disabled @endif required class="w-full bg-white border-2 border-slate-100 rounded-[30px] py-6 text-center font-black italic text-5xl outline-none tracking-tighter">
                         </div>
 
-                        <div style="background: #fff; padding: 1.5rem; border-radius: 20px; border: 1px solid #f1f5f9;">
+                        <div style="background: #fff; padding: 1.5rem; border-radius: 20px; border: 1px solid #f1f5f9; @if($hayMesasAbiertas) opacity:.45; @endif">
                             <div class="flex justify-between pizzetos-label mb-3">
                                 <span>Esperado en Efectivo:</span>
                                 <span class="text-slate-700">${{ number_format($stats['efectivo_real_en_sobre'], 2) }}</span>
@@ -385,9 +434,18 @@
                             </div>
                         </div>
 
-                        <button type="button" @click="if(contado !== '') { modal = true } else { alert('Ingresa el monto contado.') }" class="pizzetos-btn w-full shadow-xl shadow-amber-200 py-6 text-xl">
-                            Cerrar Caja y Turno
-                        </button>
+                        @if($hayMesasAbiertas)
+                            <div style="position:relative; border-radius:18px; overflow:hidden;">
+                                <button type="button" disabled style="width:100%; padding:1.5rem 1rem; background:linear-gradient(135deg,#f1f5f9,#e2e8f0); color:#94a3b8; font-weight:900; font-style:italic; text-transform:uppercase; font-size:.85rem; letter-spacing:1px; cursor:not-allowed; border:2px dashed #cbd5e1; border-radius:18px; display:flex; align-items:center; justify-content:center; gap:.6rem;">
+                                    <span style="font-size:16px;">🔒</span>
+                                    Cierra las mesas primero
+                                </button>
+                            </div>
+                        @else
+                            <button type="button" @click="if(contado !== '') { modal = true } else { alert('Ingresa el monto contado.') }" class="pizzetos-btn w-full shadow-xl shadow-amber-200 py-6 text-xl">
+                                Cerrar Caja y Turno
+                            </button>
+                        @endif
                         
 
                         <template x-teleport="body">

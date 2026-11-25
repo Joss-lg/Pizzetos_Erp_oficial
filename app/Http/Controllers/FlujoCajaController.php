@@ -107,7 +107,15 @@ class FlujoCajaController extends Controller
 
         $stats['efectivo_real_en_sobre'] = $stats['efectivo_ventas'] - $stats['total_gastos'];
 
-        return view('Ventas.flujo_caja', compact('cajaAbierta', 'stats', 'ventas_detalle', 'gastos_detalle'));
+        $mesasAbiertas = DB::table('Venta')
+            ->where('id_caja', $cajaAbierta->id_caja)
+            ->where('status', 0)
+            ->where('tipo_servicio', 1)
+            ->select('id_venta', 'mesa', 'total', 'nombreClie')
+            ->orderBy('mesa')
+            ->get();
+
+        return view('Ventas.flujo_caja', compact('cajaAbierta', 'stats', 'ventas_detalle', 'gastos_detalle', 'mesasAbiertas'));
     }
 
     /**
@@ -152,8 +160,8 @@ class FlujoCajaController extends Controller
             ->leftJoin('Clientes', 'PDomicilio.id_clie', '=', 'Clientes.id_clie')
             ->where('Venta.id_caja', $id)
             ->select(
-                'Venta.id_venta', 'Venta.fecha_hora', 'Venta.total', 'Venta.status', 'Venta.tipo_servicio',
-                DB::raw("CASE 
+                'Venta.id_venta', 'Venta.fecha_hora', 'Venta.total', 'Venta.status', 'Venta.tipo_servicio', 'Venta.mesa',
+                DB::raw("CASE
                     WHEN Venta.tipo_servicio = 2 THEN 'PARA LLEVAR'
                     WHEN Venta.tipo_servicio = 1 THEN CONCAT('MESA ', COALESCE(Venta.mesa, ''), ' - ', COALESCE(Venta.nombreClie, 'CLIENTE'))
                     WHEN Venta.tipo_servicio = 3 THEN COALESCE(NULLIF(TRIM(CONCAT(COALESCE(Clientes.nombre, ''), ' ', COALESCE(Clientes.apellido, ''))), ''), 'DOMICILIO')
@@ -228,9 +236,25 @@ class FlujoCajaController extends Controller
     public function cerrarCaja(Request $request, $id)
     {
         $request->validate(['monto_final' => 'required|numeric']);
+
+        $mesasAbiertas = DB::table('Venta')
+            ->where('id_caja', $id)
+            ->where('status', 0)
+            ->where('tipo_servicio', 1)
+            ->select('mesa')
+            ->orderBy('mesa')
+            ->get();
+
+        if ($mesasAbiertas->isNotEmpty()) {
+            $lista = $mesasAbiertas->map(fn($v) => 'Mesa ' . $v->mesa)->implode(', ');
+            return redirect()->back()->withErrors([
+                'mesas_abiertas' => "No puedes cerrar la caja. Hay {$mesasAbiertas->count()} mesa(s) sin cobrar: {$lista}."
+            ]);
+        }
+
         DB::table('Caja')->where('id_caja', $id)->update([
             'fecha_cierre' => Carbon::now(), 'monto_final' => $request->monto_final,
-            'observaciones_cierre' => $request->observaciones_cierre, 'status' => 0 
+            'observaciones_cierre' => $request->observaciones_cierre, 'status' => 0
         ]);
         return redirect()->route('flujo.caja.index')->with('success', 'Caja cerrada.')->with('download_pdf', $id);
     }
