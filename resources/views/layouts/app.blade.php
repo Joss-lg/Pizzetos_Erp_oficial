@@ -656,7 +656,7 @@
         
 
 {{-- SIDEBAR LATERAL (Amarillo) --}}
-        <aside 
+        <aside
             x-cloak
 
             :class="[
@@ -664,6 +664,8 @@
                 sidebarExpanded ? 'w-60' : 'w-60 lg:w-20'
             ]"
             @keydown.window.escape="sidebarOpen = false"
+            @mouseenter="if(window.innerWidth >= 1024) { sidebarExpanded = true; freezeSidebarScrollSave = false; $nextTick(() => restoreSidebarScroll()); }"
+            @mouseleave="if(window.innerWidth >= 1024) { sidebarExpanded = false; }"
 
             class="fixed inset-y-0 left-0 z-50 bg-amber-400 text-slate-900 transition-all duration-300 ease-in-out transform lg:translate-x-0 flex flex-col justify-between shadow-2xl border-r border-amber-500/20 overflow-hidden">
             
@@ -680,11 +682,10 @@
                         <span :class="sidebarExpanded ? 'block' : 'block lg:hidden'" class="sidebar-brand-text text-lg font-black italic tracking-tighter uppercase whitespace-nowrap transition-opacity">Pizzetos</span>
                     </div>
 
-                    {{-- Botón Toggle Escritorio --}}
-                    <button @click="sidebarExpanded = !sidebarExpanded; if (sidebarExpanded) { freezeSidebarScrollSave = false; restoreSidebarScroll(); setTimeout(() => restoreSidebarScroll(), 220); }" class="hidden lg:flex p-1.5 bg-black/5 hover:bg-black/10 rounded-xl transition-colors text-slate-800 shrink-0" title="Expandir/Contraer">
-                        <svg x-show="sidebarExpanded" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
-                        <svg x-show="!sidebarExpanded" x-cloak class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
-                    </button>
+                    {{-- Indicador hover (solo visual, el hover del aside controla la expansión) --}}
+                    <div x-show="sidebarExpanded" x-cloak class="hidden lg:flex p-1.5 rounded-xl text-slate-800/40 shrink-0 pointer-events-none">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+                    </div>
 
                     {{-- Botón de cerrar (Oculto en PC, para móviles) --}}
                     <button @click="sidebarOpen = false" class="lg:hidden p-2 hover:bg-black/5 rounded-xl transition-colors text-black">
