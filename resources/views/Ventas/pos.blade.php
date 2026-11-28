@@ -3740,11 +3740,18 @@ procesarOrdenFinal(esAbierta = false) {
         }
     }
 
+    // Abrir la ventana ANTES del fetch (sincrónico dentro del click handler).
+    // Chrome/PWA bloquea window.open() si se llama desde un callback async.
+    const ticketWidth = 420, ticketHeight = 700;
+    const ticketLeft = Math.round((window.screen.width / 2) - (ticketWidth / 2));
+    const ticketTop  = Math.round((window.screen.height / 2) - (ticketHeight / 2));
+    let ticketWindow = window.open('about:blank', 'TicketPizzetos', `width=${ticketWidth},height=${ticketHeight},left=${ticketLeft},top=${ticketTop},menubar=no,toolbar=no,location=no,status=no,scrollbars=yes`);
+
     fetch("{{ route('ventas.pos.store') }}", {
-        method: 'POST', 
-        headers: { 
+        method: 'POST',
+        headers: {
             'Content-Type': 'application/json',
-            'Accept': 'application/json' 
+            'Accept': 'application/json'
         },
         body: JSON.stringify(reqBody)
     }).then(async r => {
@@ -3785,12 +3792,14 @@ procesarOrdenFinal(esAbierta = false) {
             let urlTicket = '/venta/pos/ticket/' + res.id_venta;
             if (this.id_venta_edit) { urlTicket += '?solo_nuevos=1'; }
 
-            const width = 420;
-            const height = 700;
-            const left = (window.screen.width / 2) - (width / 2);
-            const top = (window.screen.height / 2) - (height / 2);
-
-            window.open(urlTicket, 'TicketPizzetos', `width=${width},height=${height},left=${left},top=${top},menubar=no,toolbar=no,location=no,status=no,scrollbars=yes`); 
+            // Navegar la ventana ya abierta (se abrió antes del fetch para evitar el popup blocker)
+            if (ticketWindow && !ticketWindow.closed) {
+                ticketWindow.location.href = urlTicket;
+            } else {
+                // Fallback por si la ventana fue cerrada o bloqueada
+                const w = 420, h = 700;
+                window.open(urlTicket, 'TicketPizzetos', `width=${w},height=${h},left=${Math.round((screen.width-w)/2)},top=${Math.round((screen.height-h)/2)},menubar=no,toolbar=no,location=no,status=no,scrollbars=yes`);
+            }
             
             if(this.id_venta_edit) {
                 @php $fromParam = $from ?? ''; @endphp
@@ -3815,13 +3824,17 @@ procesarOrdenFinal(esAbierta = false) {
             } else if (res.mesa_ocupada) {
                 this.mesa = '';
                 this.abrirSelectorMesa();
+                if (ticketWindow && !ticketWindow.closed) ticketWindow.close();
             } else {
                 alert("Error al guardar: " + res.message);
+                if (ticketWindow && !ticketWindow.closed) ticketWindow.close();
             }
         }
     }).catch(e => {
         alert("Ocurrió un error. Intenta de nuevo.\n" + e.message);
         this.isProcessing = false;
+        // Cerrar la ventana en blanco si el fetch falló
+        if (ticketWindow && !ticketWindow.closed) ticketWindow.close();
     });
 },
 
