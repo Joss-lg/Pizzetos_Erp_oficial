@@ -595,8 +595,19 @@
 
         // El botón lanza el diálogo de impresión y cierra la ventana al terminar
         printBtn.addEventListener('click', function () {
+            // Usar afterprint para cerrar DESPUÉS de que el diálogo de impresión se cierre.
+            // En iOS Safari, window.print() es asíncrono; llamar window.close() inmediatamente
+            // cerraba la ventana antes de que apareciera el diálogo de AirPrint.
+            var closed = false;
+            function cerrarVentana() {
+                if (!closed) {
+                    closed = true;
+                    window.removeEventListener('afterprint', cerrarVentana);
+                    window.close();
+                }
+            }
+            window.addEventListener('afterprint', cerrarVentana);
             window.print();
-            window.close();
         });
 
     })();
