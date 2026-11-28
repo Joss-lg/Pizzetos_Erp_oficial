@@ -593,11 +593,33 @@
             setTimeout(iniciarImpresion, 500);
         });
 
-        // El botón lanza el diálogo de impresión y cierra la ventana al terminar
-        printBtn.addEventListener('click', function () {
-            // Usar afterprint para cerrar DESPUÉS de que el diálogo de impresión se cierre.
-            // En iOS Safari, window.print() es asíncrono; llamar window.close() inmediatamente
-            // cerraba la ventana antes de que apareciera el diálogo de AirPrint.
+        // Chrome en iOS (CriOS) no soporta window.print() — usamos navigator.share()
+        // para abrir el share sheet nativo desde donde el usuario puede elegir AirPrint.
+        const isChromeIOS = /CriOS/i.test(navigator.userAgent);
+
+        if (isChromeIOS) {
+            // Cambiar el texto/ícono del botón para indicar que abrirá el menú de compartir
+            printBtn.innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:-3px;margin-right:8px"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>Compartir / Imprimir`;
+        }
+
+        printBtn.addEventListener('click', async function () {
+            if (isChromeIOS) {
+                // Chrome iOS: window.print() no funciona; share sheet nativo tiene opción de imprimir
+                if (navigator.share) {
+                    try {
+                        await navigator.share({
+                            title: document.title,
+                            url: window.location.href
+                        });
+                    } catch (e) { /* usuario canceló */ }
+                } else {
+                    alert('Para imprimir, toca el ícono de compartir de tu navegador y elige "Imprimir".');
+                }
+                return;
+            }
+
+            // Safari iOS / Desktop — usar afterprint para cerrar la ventana al terminar
             var closed = false;
             function cerrarVentana() {
                 if (!closed) {
