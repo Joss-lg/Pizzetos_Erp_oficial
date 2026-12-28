@@ -30,12 +30,259 @@
     border-radius: 20px !important;
 }
 .pos-product-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(15,23,42,0.10) !important;
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(15,23,42,0.12) !important;
 }
 .pos-product-card:active {
     transform: translateY(1px) scale(0.985);
 }
+
+/* Emoji flotante decorativo en esquina superior derecha */
+.pos-card-emoji {
+    position: absolute;
+    top: -8px;
+    right: -6px;
+    font-size: 54px;
+    line-height: 1;
+    opacity: 0.18;
+    transform: rotate(14deg);
+    transition: transform 220ms ease, opacity 220ms ease, font-size 220ms ease;
+    pointer-events: none;
+    z-index: 0;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.08));
+}
+.pos-product-card:hover .pos-card-emoji {
+    transform: rotate(-4deg) scale(1.15);
+    opacity: 0.32;
+}
+.pos-card-pizza    { background: linear-gradient(135deg, #fff 55%, #fff8e1 100%); }
+.pos-card-bebida   { background: linear-gradient(135deg, #fff 55%, #ecfeff 100%); }
+.pos-card-directo  { background: linear-gradient(135deg, #fff 55%, #f5f3ff 100%); }
+
+/* Botón Enviar Orden con shine */
+.pos-enviar-btn {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #fd7e14 0%, #ff9c3f 50%, #fd7e14 100%);
+    background-size: 200% 100%;
+    animation: pos-shine 3s linear infinite;
+}
+.pos-enviar-btn::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 50%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+    animation: pos-sweep 2.5s ease-in-out infinite;
+}
+@keyframes pos-shine { 0% { background-position: 0% 0; } 100% { background-position: 200% 0; } }
+@keyframes pos-sweep { 0% { left: -100%; } 60%, 100% { left: 150%; } }
+
+/* Total hero */
+.pos-total-hero {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    border-radius: 16px;
+    padding: 14px 18px;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 6px 18px rgba(30,41,59,0.15);
+    margin-bottom: 12px;
+}
+.pos-total-hero .lbl-wrap { display: flex; flex-direction: column; gap: 2px; }
+.pos-total-hero .lbl { font-size: 10px; font-weight: 900; letter-spacing: 0.18em; text-transform: uppercase; color: #94a3b8; line-height: 1; }
+.pos-total-hero .lbl2 { font-size: 15px; font-weight: 900; color: #fff; }
+.pos-total-hero .amount {
+    font-size: 32px; font-weight: 900; line-height: 1;
+    background: linear-gradient(135deg, #fbbf24, #fd7e14);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* ─── Accesos rápidos: tiles grandes ─── */
+.pos-quick-bar {
+    background: linear-gradient(135deg, #ffffff 0%, #fafbfc 100%);
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    border-radius: 20px;
+    padding: 10px 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+.pos-quick-label {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 10px; font-weight: 900; letter-spacing: 0.18em;
+    text-transform: uppercase; color: #94a3b8;
+    margin-bottom: 8px; padding-left: 2px;
+}
+.pos-quick-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: linear-gradient(135deg, #fd7e14, #ffc107);
+    box-shadow: 0 0 0 3px rgba(253, 126, 20, 0.15);
+    animation: pos-pulse-dot 2.4s ease-in-out infinite;
+}
+@keyframes pos-pulse-dot {
+    0%, 100% { box-shadow: 0 0 0 3px rgba(253,126,20,0.15); }
+    50%      { box-shadow: 0 0 0 6px rgba(253,126,20,0.05); }
+}
+.pos-quick-scroll {
+    display: grid;
+    grid-template-columns: 1.55fr repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    padding-bottom: 2px;
+}
+@media (max-width: 1100px) {
+    .pos-quick-scroll { display: flex; overflow-x: auto; scrollbar-width: none; }
+    .pos-quick-tile   { min-width: 140px; flex-shrink: 0; }
+}
+.pos-quick-scroll::-webkit-scrollbar { display: none; }
+
+.pos-quick-tile {
+    position: relative;
+    display: flex; align-items: center; gap: 8px;
+    min-width: 0;
+    padding: 8px 10px 8px 8px;
+    border-radius: 14px;
+    border: 1.5px solid transparent;
+    transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease, filter 160ms ease;
+    cursor: pointer;
+    overflow: hidden;
+    text-align: left;
+}
+.pos-quick-tile:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+    filter: brightness(1.04);
+}
+.pos-quick-tile:active { transform: translateY(1px) scale(0.98); }
+
+.pos-tile-icon {
+    font-size: 22px; line-height: 1;
+    width: 34px; height: 34px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.4);
+    backdrop-filter: blur(6px);
+    flex-shrink: 0;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.08));
+}
+.pos-tile-icon-sm {
+    font-size: 17px; line-height: 1;
+    width: 30px; height: 30px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.5);
+    flex-shrink: 0;
+}
+.pos-tile-text, .pos-tile-body { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.pos-tile-label {
+    font-size: 12px; font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+}
+.pos-tile-sub {
+    font-size: 9px; font-weight: 700;
+    opacity: 0.72; margin-top: 2px;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+}
+.pos-paq-num {
+    width: 32px !important; height: 32px !important;
+    border-radius: 10px !important;
+    font-size: 16px !important;
+    font-weight: 900 !important;
+    box-shadow: 0 2px 6px rgba(217, 119, 6, 0.4) !important;
+}
+.pos-paq-num:hover { transform: scale(1.12) !important; box-shadow: 0 4px 10px rgba(217, 119, 6, 0.55) !important; }
+.pos-paq-num:active { transform: scale(0.9) !important; }
+
+/* ── Variantes por color ── */
+.pos-tile-paq {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    border-color: rgba(251, 191, 36, 0.3);
+}
+.pos-tile-paq .pos-tile-label { color: #78350f; }
+.pos-paq-num {
+    width: 22px; height: 22px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: white; font-size: 11px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 120ms ease;
+    box-shadow: 0 2px 4px rgba(217, 119, 6, 0.3);
+}
+.pos-paq-num:hover { transform: scale(1.1); }
+.pos-paq-num:active { transform: scale(0.9); }
+
+.pos-tile-magno {
+    background: linear-gradient(135deg, #0f172a 0%, #334155 100%);
+    border-color: rgba(100, 116, 139, 0.4);
+    color: #f1f5f9;
+}
+.pos-tile-magno .pos-tile-sub { color: #fbbf24; }
+
+.pos-tile-rect {
+    background: linear-gradient(135deg, #fff7ed 0%, #fed7aa 100%);
+    border-color: rgba(253, 126, 20, 0.3);
+    color: #9a3412;
+}
+.pos-tile-rect .pos-tile-sub { color: #c2410c; }
+
+.pos-tile-barra {
+    background: linear-gradient(135deg, #ecfeff 0%, #a5f3fc 100%);
+    border-color: rgba(23, 162, 184, 0.3);
+    color: #164e63;
+}
+.pos-tile-barra .pos-tile-sub { color: #0891b2; }
+
+.pos-tile-ing {
+    background: linear-gradient(135deg, #fef2f2 0%, #fecaca 100%);
+    border-color: rgba(253, 126, 20, 0.25);
+    color: #7c2d12;
+}
+.pos-tile-ing .pos-tile-sub { color: #c2410c; }
+
+.pos-tile-mitad {
+    background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%);
+    border-color: rgba(220, 53, 69, 0.3);
+    color: #881337;
+}
+.pos-tile-mitad .pos-tile-sub { color: #be123c; }
+
+.pos-tile-active {
+    border-color: #fd7e14 !important;
+    box-shadow: 0 0 0 3px rgba(253,126,20,0.15) !important;
+}
+
+/* Dark mode para accesos rápidos */
+.app-dark .pos-quick-bar {
+    background: linear-gradient(135deg, #0f1929 0%, #131c2e 100%);
+    border-color: rgba(255,255,255,0.06);
+}
+.app-dark .pos-quick-label { color: #64748b; }
+.app-dark .pos-tile-paq   { background: linear-gradient(135deg,#422006,#78350f); border-color: rgba(251,191,36,0.3); }
+.app-dark .pos-tile-paq .pos-tile-label { color: #fcd34d; }
+.app-dark .pos-tile-rect  { background: linear-gradient(135deg,#431407,#7c2d12); color: #fed7aa; }
+.app-dark .pos-tile-barra { background: linear-gradient(135deg,#083344,#155e75); color: #a5f3fc; }
+.app-dark .pos-tile-ing   { background: linear-gradient(135deg,#450a0a,#7c2d12); color: #fecaca; }
+.app-dark .pos-tile-mitad { background: linear-gradient(135deg,#4c0519,#881337); color: #fbcfe8; }
+.app-dark .pos-tile-icon, .app-dark .pos-tile-icon-sm { background: rgba(0,0,0,0.25); }
+
+/* Empty state del carrito */
+.pos-empty-cart {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 40px 20px; text-align: center;
+    animation: pos-fade-in 0.4s ease;
+}
+.pos-empty-emoji {
+    font-size: 72px; line-height: 1;
+    animation: pos-bounce 2.4s ease-in-out infinite;
+    filter: drop-shadow(0 6px 10px rgba(253,126,20,0.2));
+}
+@keyframes pos-bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+@keyframes pos-fade-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 /* Botón + circular en las cards */
 .pos-add-btn {
     width: 34px; height: 34px;
@@ -281,6 +528,7 @@
 /* Dark mode cards nuevas */
 .app-dark .pos-product-card {
     background-color: rgba(255,255,255,0.055) !important;
+    background-image: none !important;
     border-color: rgba(255,255,255,0.09) !important;
     box-shadow: 0 1px 3px rgba(0,0,0,0.25) !important;
 }
@@ -289,6 +537,18 @@
     border-color: rgba(255,255,255,0.18) !important;
     box-shadow: 0 4px 12px rgba(0,0,0,0.3) !important;
 }
+/* Gradientes propios por tipo en dark */
+.app-dark .pos-card-pizza   { background-image: linear-gradient(135deg, rgba(255,193,7,0.04) 0%, rgba(253,126,20,0.10) 100%) !important; border-color: rgba(251,191,36,0.18) !important; }
+.app-dark .pos-card-bebida  { background-image: linear-gradient(135deg, rgba(23,162,184,0.04) 0%, rgba(34,211,238,0.10) 100%) !important; border-color: rgba(34,211,238,0.18) !important; }
+.app-dark .pos-card-directo { background-image: linear-gradient(135deg, rgba(124,58,237,0.04) 0%, rgba(167,139,250,0.10) 100%) !important; border-color: rgba(167,139,250,0.18) !important; }
+.app-dark .pos-card-pizza:hover,
+.app-dark .pos-card-bebida:hover,
+.app-dark .pos-card-directo:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.5) !important; }
+/* Texto del nombre del producto en dark */
+.app-dark .pos-product-card .text-\[\#212529\] { color: #f1f5f9 !important; }
+/* Emoji más visible en dark */
+.app-dark .pos-card-emoji { opacity: 0.35; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+.app-dark .pos-product-card:hover .pos-card-emoji { opacity: 0.55; }
 /* Precio visible en dark */
 .app-dark .pos-product-card .pos-price-tag { color: #e2e8f0 !important; }
 /* Acento violeta en dark */
@@ -772,40 +1032,63 @@
             <div class="lg:col-span-8 flex flex-col gap-3 lg:h-full lg:min-h-0 py-1 lg:py-2 px-1">
 
                 {{-- ── Accesos Rápidos ── --}}
-                <div class="flex flex-row gap-2 overflow-x-auto w-full pb-0.5" style="scrollbar-width:none;">
-                    {{-- Paquetes: grupo visual --}}
-                    <div class="pos-paq-group flex gap-1.5 items-center bg-amber-50 border border-amber-200/70 rounded-full px-2 py-1 shrink-0">
-                        <span class="text-[10px] font-black text-amber-600 uppercase tracking-wider pl-1 pr-0.5">Paq.</span>
-                        <button @click="abrirPaquete(1)" class="pos-quick-chip bg-[#ffc107] text-[#1a1100]">1</button>
-                        <button @click="abrirPaquete(2)" class="pos-quick-chip bg-[#ffc107] text-[#1a1100]">2</button>
-                        <button @click="abrirPaquete(3)" class="pos-quick-chip bg-[#ffc107] text-[#1a1100]">3</button>
+                <div class="pos-quick-bar">
+                    <div class="pos-quick-label">
+                        <span class="pos-quick-dot"></span>
+                        Accesos rápidos
                     </div>
+                    <div class="pos-quick-scroll">
+                        {{-- Paquetes --}}
+                        <div class="pos-quick-tile pos-tile-paq">
+                            <div class="pos-tile-icon-sm">📦</div>
+                            <div class="pos-tile-body">
+                                <span class="pos-tile-label">Paquetes</span>
+                                <div class="flex gap-1 mt-0.5">
+                                    <button @click="abrirPaquete(1)" class="pos-paq-num">1</button>
+                                    <button @click="abrirPaquete(2)" class="pos-paq-num">2</button>
+                                    <button @click="abrirPaquete(3)" class="pos-paq-num">3</button>
+                                </div>
+                            </div>
+                        </div>
 
-                    <button @click="abrirMagnoGeneral(); openExtras = false" class="pos-quick-chip pos-magno-action bg-[#1e293b] text-white">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3l14 9-14 9V3z"/></svg>
-                        Magno
-                    </button>
+                        <button @click="abrirMagnoGeneral(); openExtras = false" class="pos-quick-tile pos-tile-magno">
+                            <div class="pos-tile-icon">🏆</div>
+                            <div class="pos-tile-text">
+                                <span class="pos-tile-label">Magno</span>
+                            </div>
+                        </button>
 
-                    <button @click="abrirRectangularGeneral()" :class="modalRectangular ? 'ring-2 ring-[#fd7e14] ring-offset-1' : ''" class="pos-quick-chip bg-[#fd7e14] text-white">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="2" stroke-width="2"/></svg>
-                        Rectangular
-                    </button>
+                        <button @click="abrirRectangularGeneral()" :class="modalRectangular ? 'pos-tile-active' : ''" class="pos-quick-tile pos-tile-rect">
+                            <div class="pos-tile-icon">🟧</div>
+                            <div class="pos-tile-text">
+                                <span class="pos-tile-label">Rectangular</span>
+                            </div>
+                        </button>
 
-                    <button @click="abrirBarraGeneral()" :class="modalBarra ? 'ring-2 ring-[#17a2b8] ring-offset-1' : ''" class="pos-quick-chip bg-[#17a2b8] text-white">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-                        Barra
-                    </button>
+                        <button @click="abrirBarraGeneral()" :class="modalBarra ? 'pos-tile-active' : ''" class="pos-quick-tile pos-tile-barra">
+                            <div class="pos-tile-icon">🍕</div>
+                            <div class="pos-tile-text">
+                                <span class="pos-tile-label">Barra</span>
+                            </div>
+                        </button>
 
-                    <button @click="abrirModalIngredientes()" class="pos-quick-chip bg-[#fd7e14] text-white">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                        Por Ing.
-                    </button>
+                        <button @click="abrirModalIngredientes()" class="pos-quick-tile pos-tile-ing">
+                            <div class="pos-tile-icon">🧂</div>
+                            <div class="pos-tile-text">
+                                <span class="pos-tile-label">Por Ing.</span>
+                                <span class="pos-tile-sub">A tu gusto</span>
+                            </div>
+                        </button>
 
-                    <button @click="modalMitades = true; mitSel = []; mitTam = null; showIngs = false; tempIngs = [];"
-                            :class="modalMitades ? 'ring-2 ring-[#dc3545] ring-offset-1' : ''" class="pos-quick-chip bg-[#dc3545] text-white">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v18M3 12h18"/></svg>
-                        Mitad y Mitad
-                    </button>
+                        <button @click="modalMitades = true; mitSel = []; mitTam = null; showIngs = false; tempIngs = [];"
+                                :class="modalMitades ? 'pos-tile-active' : ''" class="pos-quick-tile pos-tile-mitad">
+                            <div class="pos-tile-icon">⚡</div>
+                            <div class="pos-tile-text">
+                                <span class="pos-tile-label">Mitad y Mitad</span>
+                                <span class="pos-tile-sub">2 sabores</span>
+                            </div>
+                        </button>
+                    </div>
                 </div>
 
                 {{-- ── Buscador + Categorías ── --}}
@@ -855,13 +1138,12 @@
                     <div x-show="view === 'pizzas'" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 content-start pr-1">
                         <template x-for="p in getListaTamanos()" :key="p.nombre">
                             <button @click="abrirOpciones(p)"
-                                    class="pos-product-card bg-white border border-amber-200/60 p-4 flex flex-col justify-between text-left min-h-[110px] shadow-sm hover:border-amber-400 group">
-                                {{-- Acento color pizza --}}
-                                <div class="w-8 h-1 rounded-full bg-[#ffc107] mb-3 group-hover:w-10 transition-all duration-200"></div>
-                                <span class="font-black text-[#212529] text-[14px] sm:text-[15px] leading-tight uppercase pr-1" x-text="p.nombre"></span>
-                                <div class="mt-auto pt-3 flex items-center justify-between">
-                                    <span class="text-[11px] font-black text-amber-500 uppercase tracking-wide">Ver opciones</span>
-                                    <span class="pos-add-btn bg-[#ffc107] text-[#1a1100] shadow-sm group-hover:shadow-md">
+                                    class="pos-product-card pos-card-pizza relative bg-white border border-amber-200/60 p-4 pt-6 flex flex-col justify-between text-left min-h-[130px] shadow-sm hover:border-amber-400 group overflow-hidden">
+                                <div class="pos-card-emoji">🍕</div>
+                                <span class="font-black text-[#212529] text-[14px] sm:text-[15px] leading-tight uppercase pr-1 relative z-10" x-text="p.nombre"></span>
+                                <div class="mt-auto pt-3 flex items-center justify-between relative z-10">
+                                    <span class="text-[11px] font-black text-amber-600 uppercase tracking-wide">Ver opciones</span>
+                                    <span class="pos-add-btn bg-gradient-to-br from-[#ffc107] to-[#fd7e14] text-white shadow-md group-hover:shadow-lg">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M9 5l7 7-7 7"/></svg>
                                     </span>
                                 </div>
@@ -873,12 +1155,12 @@
                     <div x-show="view === 'bebidas'" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 content-start pr-1" x-cloak>
                         <template x-for="b in getListaBebidas()" :key="'beb_'+b.nombre">
                             <button @click="abrirBebida(b)"
-                                    class="pos-product-card bg-white border border-cyan-200/60 p-4 flex flex-col justify-between text-left min-h-[110px] shadow-sm hover:border-cyan-400 group">
-                                <div class="w-8 h-1 rounded-full bg-[#17a2b8] mb-3 group-hover:w-10 transition-all duration-200"></div>
-                                <span class="font-black text-[#212529] text-[14px] sm:text-[15px] leading-tight uppercase pr-1" x-text="b.nombre"></span>
-                                <div class="mt-auto pt-3 flex items-center justify-between">
+                                    class="pos-product-card pos-card-bebida relative bg-white border border-cyan-200/60 p-4 pt-6 flex flex-col justify-between text-left min-h-[130px] shadow-sm hover:border-cyan-400 group overflow-hidden">
+                                <div class="pos-card-emoji">🥤</div>
+                                <span class="font-black text-[#212529] text-[14px] sm:text-[15px] leading-tight uppercase pr-1 relative z-10" x-text="b.nombre"></span>
+                                <div class="mt-auto pt-3 flex items-center justify-between relative z-10">
                                     <span class="text-[11px] font-black text-cyan-600 uppercase tracking-wide">Elegir tamaño</span>
-                                    <span class="pos-add-btn bg-[#17a2b8] text-white shadow-sm group-hover:shadow-md">
+                                    <span class="pos-add-btn bg-gradient-to-br from-cyan-400 to-[#17a2b8] text-white shadow-md group-hover:shadow-lg">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M9 5l7 7-7 7"/></svg>
                                     </span>
                                 </div>
@@ -890,12 +1172,12 @@
                     <div x-show="view === 'otros'" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 content-start pr-1" x-cloak>
                         <template x-for="p in getListaDirectos()" :key="p.id">
                             <button @click="addDirecto(p, $event)"
-                                    class="pos-product-card bg-white border border-violet-200/60 p-4 flex flex-col justify-between text-left min-h-[110px] shadow-sm hover:border-violet-400 group">
-                                <div class="w-8 h-1 rounded-full bg-violet-400 mb-3 group-hover:w-10 transition-all duration-200"></div>
-                                <span class="font-black text-[#212529] text-[14px] sm:text-[15px] leading-tight uppercase pr-1" x-text="p.nombre"></span>
-                                <div class="mt-auto pt-3 flex items-center justify-between">
+                                    class="pos-product-card pos-card-directo relative bg-white border border-violet-200/60 p-4 pt-6 flex flex-col justify-between text-left min-h-[130px] shadow-sm hover:border-violet-400 group overflow-hidden">
+                                <div class="pos-card-emoji" x-text="getDirectoEmoji(cat)"></div>
+                                <span class="font-black text-[#212529] text-[14px] sm:text-[15px] leading-tight uppercase pr-1 relative z-10" x-text="p.nombre"></span>
+                                <div class="mt-auto pt-3 flex items-center justify-between relative z-10">
                                     <span class="pos-price-tag" x-text="'$' + parseFloat(p.precio).toFixed(2)"></span>
-                                    <span class="pos-add-btn bg-violet-500 text-white shadow-sm group-hover:shadow-md group-hover:bg-violet-600">+</span>
+                                    <span class="pos-add-btn bg-gradient-to-br from-violet-400 to-violet-600 text-white shadow-md group-hover:shadow-lg">+</span>
                                 </div>
                             </button>
                         </template>
@@ -910,17 +1192,33 @@
                 <div class="px-5 py-4 border-b border-gray-100 flex justify-between items-center shrink-0">
                     <div>
                         <p class="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 mb-0.5">Mesa / Orden</p>
-                        <h2 class="text-[22px] font-black text-[#212529] leading-none" x-text="id_venta_edit ? 'Editando #' + id_venta_edit : 'Pedido Actual'"></h2>
-                        <p x-show="cartGroups.length === 0" class="text-[#6c757d] text-[12px] mt-1">Sin productos aún</p>
+                        <h2 class="text-[22px] font-black text-[#212529] leading-none flex items-center gap-2">
+                            <span x-text="id_venta_edit ? 'Editando #' + id_venta_edit : 'Pedido Actual'"></span>
+                            <span x-show="id_venta_edit" x-cloak class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                        </h2>
+                        <p x-show="cartGroups.length === 0" class="text-[#6c757d] text-[12px] mt-1">Toca un producto para empezar</p>
                     </div>
                     <div x-show="cartGroups.length > 0" x-cloak
-                         class="w-9 h-9 rounded-full bg-[#fd7e14] text-white flex items-center justify-center font-black text-[13px] shadow-sm">
+                         class="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-[#fd7e14] to-[#e36b0c] text-white flex items-center justify-center font-black text-[15px] shadow-lg shadow-orange-500/30">
                         <span x-text="cart.reduce((s,i) => s + i.qty, 0)"></span>
+                        <span class="absolute -top-1 -right-1 w-3 h-3 bg-green-400 rounded-full border-2 border-white animate-pulse"></span>
                     </div>
                 </div>
 
 
                 <div class="pos-cart-items-bg max-lg:max-h-[50vh] lg:flex-1 overflow-y-auto px-5 py-4 space-y-4 scrollbar-hide bg-[#f8f9fa]">
+
+                    {{-- Empty state --}}
+                    <div x-show="cartGroups.length === 0" x-cloak class="pos-empty-cart">
+                        <div class="pos-empty-emoji mb-4">🛒</div>
+                        <p class="text-[#212529] text-[16px] font-black mb-1">Tu pedido está vacío</p>
+                        <p class="text-[#6c757d] text-[13px] font-semibold mb-5">Elige productos del menú para empezar</p>
+                        <div class="flex flex-wrap items-center justify-center gap-2 text-[11px] font-black uppercase tracking-wider">
+                            <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-700">🍕 Pizzas</span>
+                            <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-700">🍗 Alitas</span>
+                            <span class="px-2.5 py-1 rounded-full bg-cyan-100 text-cyan-700">🥤 Bebidas</span>
+                        </div>
+                    </div>
 
                     <template x-for="(group, gIdx) in cartGroups" :key="group.id_grupo">
                         <div>
@@ -1046,12 +1344,14 @@
                     </button>
 
                     {{-- Total --}}
-                    <div x-ref="payTarget" class="flex justify-between items-center mb-3 max-lg:min-h-[36px]" @click="mobilePayOpen = true">
-                        <div>
-                            <p class="text-[10px] font-black uppercase tracking-[0.18em] text-gray-400 leading-none mb-0.5">Total a cobrar</p>
-                            <span class="text-[16px] font-black text-[#212529]">Total</span>
+                    <div x-ref="payTarget" class="max-lg:min-h-[36px]" @click="mobilePayOpen = true">
+                        <div class="pos-total-hero w-full cursor-pointer">
+                            <div class="lbl-wrap">
+                                <span class="lbl">Total a cobrar</span>
+                                <span class="lbl2">Total</span>
+                            </div>
+                            <span class="amount" x-text="'$' + getGranTotal().toFixed(2)"></span>
                         </div>
-                        <span x-text="'$' + getGranTotal().toFixed(2)" class="text-[30px] font-black text-[#212529] leading-none"></span>
                     </div>
 
                     {{-- Botón comentarios --}}
@@ -1115,10 +1415,15 @@
                                 :class="(cart.length === 0 || isProcessing)
                                     ? 'bg-[#fd7e14]/40 text-white cursor-not-allowed'
                                     : (servicio === 4
-                                        ? 'bg-[#17a2b8] hover:bg-[#138496] text-white shadow-md shadow-cyan-500/20'
-                                        : 'bg-[#fd7e14] hover:bg-[#e36b0c] text-white shadow-md shadow-orange-500/20')"
-                                class="flex-1 h-full font-black text-[15px] rounded-xl transition-all active:scale-[0.98]">
-                            <span x-text="isProcessing ? 'Enviando...' : (id_venta_edit ? 'Guardar Cambios' : (servicio === 4 ? 'Programar Especial' : 'Enviar Orden'))"></span>
+                                        ? 'bg-[#17a2b8] hover:bg-[#138496] text-white shadow-lg shadow-cyan-500/30'
+                                        : 'pos-enviar-btn text-white shadow-lg shadow-orange-500/40')"
+                                class="relative flex-1 h-full font-black text-[15px] rounded-xl transition-all active:scale-[0.98]">
+                            <span class="relative z-10 flex items-center justify-center gap-2">
+                                <template x-if="!isProcessing && cart.length > 0">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 12h14"/></svg>
+                                </template>
+                                <span x-text="isProcessing ? 'Enviando...' : (id_venta_edit ? 'Guardar Cambios' : (servicio === 4 ? 'Programar Especial' : 'Enviar Orden'))"></span>
+                            </span>
                         </button>
                     </div>
             </div>
@@ -2504,6 +2809,13 @@
                 },
 
                 // Mapa de nombre de categoría → emoji
+                getDirectoEmoji(catId) {
+                    const catEx = (typeof dbCategoriasExtras !== 'undefined' ? dbCategoriasExtras : []).find(c => parseInt(c.id_cat) === parseInt(catId));
+                    if (!catEx) return '🍽️';
+                    const icono = this.getCatIcon(catEx.descripcion) || '';
+                    const m = icono.match(/^(\p{Extended_Pictographic})/u);
+                    return m ? m[1] : '🍽️';
+                },
                 getCatIcon(nombre) {
                     const n = (nombre || '').toLowerCase().trim();
                     const mapa = {
